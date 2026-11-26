@@ -1,7 +1,30 @@
 """Форматери звітів (патерн Strategy): новий формат = новий клас."""
 import csv
 import io
+import os
 from abc import ABC, abstractmethod
+
+from ...common.errors import AppError
+
+# Шрифти з підтримкою кирилиці для різних ОС (перший знайдений використовується).
+# Власний шрифт можна задати змінною оточення REPORT_FONT.
+FONT_CANDIDATES = (
+    os.environ.get("REPORT_FONT", ""),
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",   # Linux
+    "C:/Windows/Fonts/arial.ttf",                        # Windows
+    "C:/Windows/Fonts/times.ttf",
+    "/Library/Fonts/Arial.ttf",                          # macOS
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+)
+
+
+def find_font():
+    """Повертає шлях до першого доступного шрифту з кирилицею."""
+    for path in FONT_CANDIDATES:
+        if path and os.path.isfile(path):
+            return path
+    raise AppError("Не знайдено шрифт з підтримкою кирилиці для PDF; "
+                   "задайте змінну оточення REPORT_FONT", code="font_not_found")
 
 
 class ReportFormatter(ABC):
@@ -29,7 +52,6 @@ class CsvFormatter(ReportFormatter):
 
 class PdfFormatter(ReportFormatter):
     mimetype, extension = "application/pdf", "pdf"
-    FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
     def render(self, header, rows):
         from reportlab.lib.pagesizes import A4, landscape
@@ -37,12 +59,12 @@ class PdfFormatter(ReportFormatter):
         from reportlab.pdfbase.ttfonts import TTFont
         from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
         from reportlab.lib import colors
-        pdfmetrics.registerFont(TTFont("DejaVu", self.FONT))   # шрифт з кирилицею
+        pdfmetrics.registerFont(TTFont("ReportFont", find_font()))   # шрифт з кирилицею
         buf = io.BytesIO()
         data = [list(header)] + [list(r) for r in rows]
         table = Table(data, repeatRows=1)
         table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "DejaVu"), ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("FONTNAME", (0, 0), (-1, -1), "ReportFont"), ("FONTSIZE", (0, 0), (-1, -1), 8),
             ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
             ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey)]))
         SimpleDocTemplate(buf, pagesize=landscape(A4)).build([table])
