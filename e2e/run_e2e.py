@@ -180,6 +180,8 @@ try:
             page.goto(BASE + "/" + route); page.wait_for_timeout(500)
             w = page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
             assert w[0] <= w[1] + 1, f"горизонтальний скрол на {route}: {w}"
+            txt = page.inner_text('#view')
+            assert 'null' not in txt and 'undefined' not in txt, f"службовий текст на сторінці {route}"
         ok("360 px: горизонтального прокручування немає на жодній сторінці")
         page.goto(BASE + "/#/"); page.wait_for_timeout(500)
         page.screenshot(path=SHOTS + "/10_mobile_dashboard.png")
