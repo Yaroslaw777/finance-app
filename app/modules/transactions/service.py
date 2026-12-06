@@ -175,6 +175,9 @@ class TransactionService:
             self.account_repo.adjust_balance(to_id, amount)
         return self._transfer_view(self.tx_repo.get_transfer(user_id, tr_id))
 
+    def list_transfers(self, user_id):
+        return [self._transfer_view(t) for t in self.tx_repo.list_transfers(user_id)]
+
     def update_transfer(self, user_id, transfer_id, data):
         old = self.tx_repo.get_transfer(user_id, transfer_id)
         if not old:

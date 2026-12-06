@@ -72,7 +72,7 @@ class TransactionRepository:
         if f.get("max_minor") is not None:
             sql.append("amount <= ?"); args.append(f["max_minor"])
         if f.get("q"):
-            sql.append("LOWER(comment) LIKE ?"); args.append(f"%{f['q'].lower()}%")
+            sql.append("ulower(comment) LIKE ?"); args.append(f"%{f['q'].lower()}%")
         return " AND ".join(sql), args
 
     def search(self, user_id, filters, limit, offset):
@@ -114,6 +114,13 @@ class TransactionRepository:
             "SELECT * FROM transfer WHERE id = ? AND user_id = ?",
             (transfer_id, user_id)).fetchone()
         return dict(row) if row else None
+
+    def list_transfers(self, user_id, limit=50):
+        """Останні перекази користувача (новіші — першими)."""
+        rows = self.db.conn.execute(
+            "SELECT * FROM transfer WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, limit)).fetchall()
+        return [dict(r) for r in rows]
 
     def update_transfer(self, transfer_id, from_id, to_id, amount_minor, date, comment):
         self.db.conn.execute(
