@@ -1,7 +1,7 @@
 /* Сторінка «Рахунки»: керування рахунками та внутрішні перекази (FR-004 – FR-006, FR-013). */
 import { api } from './api.js';
 import { ACCOUNT_TYPES, confirmDialog, el, emptyState, field, fmtDate, input, money, newUuid, normAmount,
-  openForm, select, todayISO, toast } from './ui.js';
+  openForm, select, setChildren, todayISO, toast } from './ui.js';
 
 const typeOptions = Object.entries(ACCOUNT_TYPES).map(([value, label]) => ({ value, label }));
 
@@ -92,7 +92,7 @@ export async function render(container) {
         } })))))
     : el('p', { class: 'muted', text: 'Переказів ще немає.' });
 
-  container.replaceChildren(
+  setChildren(container,
     el('h1', { text: 'Рахунки' }),
     el('div', { class: 'toolbar' },
       el('button', { class: 'btn btn-primary', type: 'button', text: '+ Новий рахунок', onclick: () => openAccountForm({ onDone: reload }) }),

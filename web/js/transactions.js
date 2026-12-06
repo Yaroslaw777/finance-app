@@ -1,9 +1,9 @@
 /* Операції: форма додавання/редагування (FR-009, FR-010), видалення (FR-011), пошук і фільтри (FR-012). */
 import { api } from './api.js';
 import { confirmDialog, el, emptyState, field, fillSelect, fmtDate, input, money, newUuid, normAmount,
-  openForm, qs, select, todayISO, toast } from './ui.js';
+  openForm, qs, select, setChildren, todayISO, toast } from './ui.js';
 
-/* Форма операції. Для нової операції: відкрити -> сума -> категорія -> «Зберегти» (4 дії, SyRS-005). */
+/* Форма операції. Для нової операції: відкрити -> сума -> категорія -> «Зберегти» (не більше 4 дій, QA-USE-002). */
 export async function openTransactionForm({ tx, onDone, defaults = {} }) {
   const [{ accounts }, { categories }] = await Promise.all([api.get('/api/accounts'), api.get('/api/categories')]);
   const usable = accounts.filter(a => a.status === 'active' || (tx && a.id === tx.account_id));
@@ -110,7 +110,7 @@ export async function render(container) {
       const r = await api.get('/api/transactions?' + qs({ ...state.filters, page: state.page, page_size: PAGE_SIZE }));
       const pages = Math.max(1, Math.ceil(r.total / r.page_size));
       const refresh = () => load();
-      list.replaceChildren(
+      setChildren(list,
         el('p', { class: 'muted' }, `Знайдено: ${r.total} · Доходи: `, el('strong', { class: 'income', text: money(r.sum_income) }),
           ' · Витрати: ', el('strong', { class: 'expense', text: money(r.sum_expense) })),
         r.items.length
