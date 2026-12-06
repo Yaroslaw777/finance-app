@@ -54,3 +54,31 @@ print("TOP:")
 for c, n, f in sorted(funcs, reverse=True)[:6]:
     print(c, n, f)
 print("over avg+20%:", sum(1 for v in vals if v > sum(vals)/len(vals)*1.2))
+
+
+# ---- веб-клієнт (HTML / CSS / JavaScript) ----
+def web_loc(path):
+    """Рядки коду без порожніх і без коментарів (// та /* */, <!-- -->)."""
+    n, in_block = 0, False
+    for line in path.read_text(encoding="utf8").splitlines():
+        t = line.strip()
+        if in_block:
+            in_block = "*/" not in t and "-->" not in t
+            continue
+        if not t or t.startswith("//"):
+            continue
+        if t.startswith("/*") or t.startswith("<!--"):
+            in_block = not ("*/" in t or "-->" in t)
+            continue
+        n += 1
+    return n
+
+
+print("WEB:")
+total = 0
+for p in sorted(pathlib.Path("web").rglob("*")):
+    if p.suffix in (".js", ".css", ".html"):
+        n = web_loc(p)
+        total += n
+        print(f"{p.as_posix()};{n}")
+print("WEB_TOTAL;", total)
