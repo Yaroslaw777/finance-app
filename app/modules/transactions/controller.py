@@ -48,6 +48,12 @@ def delete_transaction(tx_id):
     return ok({"status": "deleted"})
 
 
+@bp.get("/transfers")
+@login_required
+def list_transfers():
+    return ok({"transfers": services().transactions.list_transfers(g.user_id)})
+
+
 @bp.post("/transfers")
 @login_required
 def create_transfer():
