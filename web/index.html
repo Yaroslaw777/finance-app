@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Особисті фінанси</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+  <!-- Екран входу / реєстрації (показується, поки немає токена) -->
+  <div id="auth" hidden></div>
+
+  <!-- Основний застосунок -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#/">Особисті фінанси</a>
+        <nav id="nav" aria-label="Основне меню">
+          <a href="#/" data-route="/">Огляд</a>
+          <a href="#/accounts" data-route="/accounts">Рахунки</a>
+          <a href="#/transactions" data-route="/transactions">Операції</a>
+          <a href="#/budgets" data-route="/budgets">Бюджети</a>
+          <a href="#/stats" data-route="/stats">Статистика</a>
+          <a href="#/categories" data-route="/categories">Категорії</a>
+        </nav>
+        <button id="logout" class="btn btn-sm" type="button">Вийти</button>
+      </div>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <div id="toasts" aria-live="polite" role="status"></div>
+  <noscript>Для роботи застосунку потрібен JavaScript.</noscript>
+  <script type="module" src="/web/js/app.js"></script>
+</body>
+</html>
