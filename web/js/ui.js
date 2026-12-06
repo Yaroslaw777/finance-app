@@ -18,6 +18,12 @@ export function el(tag, attrs = {}, ...kids) {
   return node;
 }
 
+/* Безпечна заміна вмісту: порожні значення (null/false) пропускаються.
+   Нативний replaceChildren(null) вставив би текст «null». */
+export function setChildren(parent, ...kids) {
+  parent.replaceChildren(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
+}
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 export function svg(tag, attrs = {}, ...kids) {
   const node = document.createElementNS(SVG_NS, tag);
