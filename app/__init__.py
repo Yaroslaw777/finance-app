@@ -4,9 +4,10 @@
   Controller -> Service -> Repository -> Database,
   TransactionService --EventPublisher--> BudgetService, AuditLogService.
 """
+from pathlib import Path
 from types import SimpleNamespace
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 
 from .common.errors import AppError
 from .common.events import EventPublisher
@@ -32,6 +33,10 @@ from .modules.categories.service import CategoryService
 from .modules.transactions import controller as tx_ctl
 from .modules.transactions.repository import TransactionRepository
 from .modules.transactions.service import TransactionService
+
+
+# Каталог із файлами веб-клієнта (HTML/CSS/JS), які роздає сам сервер
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 
 def build_services(config):
@@ -64,12 +69,27 @@ def build_services(config):
 
 
 def create_app(config=Config):
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=str(WEB_DIR), static_url_path="/web")
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0      # без кешу під час розробки
     app.extensions["services"] = build_services(config)
 
     for module in (auth_ctl, accounts_ctl, categories_ctl, tx_ctl,
                    budgets_ctl, analytics_ctl):
         app.register_blueprint(module.bp)
+
+    @app.get("/")
+    def index():
+        """Єдина сторінка веб-клієнта (SPA); далі працює JavaScript + REST API."""
+        return send_from_directory(WEB_DIR, "index.html")
+
+    @app.after_request
+    def security_headers(resp):
+        """Базові заголовки безпеки (QA-SEC): лише власні ресурси, без вбудованих скриптів."""
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+            "base-uri 'self'; frame-ancestors 'none'")
+        return resp
 
     @app.errorhandler(AppError)
     def handle_app_error(err):
