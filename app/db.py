@@ -101,6 +101,9 @@ class Database:
                                     isolation_level=None)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
+        # Вбудований LOWER() у SQLite працює лише з латиницею, тому для
+        # регістронезалежного пошуку кирилиці (FR-012) реєструємо власну функцію.
+        self.conn.create_function("ulower", 1, lambda s: s.lower() if s else s)
         self.conn.executescript(SCHEMA)
 
     def transaction(self):
